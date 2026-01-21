@@ -117,7 +117,7 @@ func (d *deferredListWatcher) run(stopCh <-chan struct{}) {
 		cancel()
 	}()
 
-	d.lw = &cache.ListWatch{
+	d.lw = cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
 		ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
 			d.tweakList(&options)
 			// If ResourceVersion is set to 0 then the Limit is ignored on the API side. Usually
@@ -137,7 +137,7 @@ func (d *deferredListWatcher) run(stopCh <-chan struct{}) {
 			d.tweakList(&options)
 			return d.client.Watch(ctx, d.namespace, options)
 		},
-	}
+	}, d.client)
 }
 
 func (d *deferredCache) Run(stopCh <-chan struct{}) {
